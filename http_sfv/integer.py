@@ -62,6 +62,8 @@ def parse_number(data: bytes) -> Tuple[int, Union[int, Decimal]]:
         else:
             bytes_consumed -= 1
             break
+    # the loop only updates num_length when it sees another character
+    num_length = bytes_consumed - num_start
     if _type == INTEGER:
         if num_length > 15:
             raise ValueError("Integer too long.")
@@ -72,7 +74,7 @@ def parse_number(data: bytes) -> Tuple[int, Union[int, Decimal]]:
     # Decimal
     if num_length > 16:
         raise ValueError("Decimal too long.")
-    if data[bytes_consumed - 1] == MINUS:
+    if data[bytes_consumed - 1] == PERIOD:
         raise ValueError("Decimal ends in '.'")
     if bytes_consumed - decimal_index > 3:
         raise ValueError("Decimal fractional component too long")
